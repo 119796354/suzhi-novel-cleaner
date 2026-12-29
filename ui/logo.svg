@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="#18181B"/>
+  <rect x="5" y="5" width="54" height="54" rx="13" stroke="#3F3F46" stroke-width="1.5"/>
+  <!-- Minimalist open pages -->
+  <path d="M16 21C16 19.34 17.34 18 19 18H28.5C30.43 18 32 19.57 32 21.5V45C32 43.34 30.66 42 29 42H19C17.34 42 16 40.66 16 39V21Z" fill="#FAFAFA"/>
+  <path d="M48 21C48 19.34 46.66 18 45 18H35.5C33.57 18 32 19.57 32 21.5V45C32 43.34 33.34 42 35 42H45C46.66 42 48 40.66 48 39V21Z" fill="#E4E4E7"/>
+  <!-- Clean text bars -->
+  <line x1="20" y1="24.5" x2="28" y2="24.5" stroke="#27272A" stroke-width="2" stroke-linecap="round"/>
+  <line x1="20" y1="29.5" x2="27" y2="29.5" stroke="#71717A" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="20" y1="34.5" x2="25.5" y2="34.5" stroke="#A1A1AA" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- Single calm blue check/clean accent -->
+  <path d="M36.5 29.8L39.2 32.5L44.2 26.8" stroke="#2563EB" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

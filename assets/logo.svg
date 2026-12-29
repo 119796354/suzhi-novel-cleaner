@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#3B82F6"/>
+      <stop offset="0.55" stop-color="#2563EB"/>
+      <stop offset="1" stop-color="#4F46E5"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="spark" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#FDBA74"/>
+      <stop offset="1" stop-color="#EA580C"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 底板：圆角方块 -->
+  <rect x="32" y="32" width="960" height="960" rx="224" ry="224" fill="url(#bg)"/>
+  <!-- 顶部高光 -->
+  <path d="M32 256 A224 224 0 0 1 256 32 L768 32 A224 224 0 0 1 992 256 L992 470
+           C 700 340 324 340 32 470 Z" fill="url(#sheen)"/>
+
+  <!-- 打开的书：左右两页 -->
+  <path d="M196 340 L464 392 L464 748 L196 696 Z" fill="#FFFFFF"/>
+  <path d="M560 392 L828 340 L828 696 L560 748 Z" fill="#FFFFFF"/>
+  <!-- 书脊投影 -->
+  <path d="M464 392 L496 400 L496 754 L464 748 Z" fill="#FFFFFF" opacity="0.55"/>
+  <path d="M560 392 L528 400 L528 754 L560 748 Z" fill="#FFFFFF" opacity="0.55"/>
+
+  <!-- 四角星：净化 -->
+  <path d="M800 156
+           C 811 210 828 227 882 238
+           C 828 249 811 266 800 320
+           C 789 266 772 249 718 238
+           C 772 227 789 210 800 156 Z"
+        fill="url(#spark)"/>
+</svg>

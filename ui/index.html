@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline';">
+<title>素纸 · 小说文本去广告净化工具 V1.0</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="shell">
+
+  <!-- ================= 左侧导航栏 ================= -->
+  <aside class="rail" aria-label="主导航">
+    <div class="brand pywebview-drag-region" id="railDrag">
+      <div class="brand-mark" aria-hidden="true">
+        <img src="logo.svg" alt="" width="32" height="32" draggable="false">
+      </div>
+      <div class="brand-meta">
+        <h1 class="brand-title">素纸</h1>
+        <p class="brand-sub" id="brandSub">小说文本净化 · V1.0</p>
+      </div>
+    </div>
+
+    <div class="rail-section-label">工作区</div>
+    <nav class="rail-nav" id="viewBar" role="tablist" aria-label="功能模块" aria-orientation="vertical">
+      <button type="button" class="nav-item is-active" id="tabClean" role="tab"
+              aria-selected="true" aria-controls="viewClean" data-view="clean">
+        <span class="nav-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 6h16M4 12h10M4 18h7"/><path d="M16 16l2 2 4-4"/>
+          </svg>
+        </span>
+        <span class="nav-label">扫描与清理</span>
+        <span class="nav-badge" id="navQueueBadge" hidden>0</span>
+      </button>
+
+      <button type="button" class="nav-item" id="tabReview" role="tab"
+              aria-selected="false" aria-controls="viewReview" data-view="review">
+        <span class="nav-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+            <rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/>
+          </svg>
+        </span>
+        <span class="nav-label">人工复核</span>
+      </button>
+
+      <button type="button" class="nav-item" id="tabDb" role="tab"
+              aria-selected="false" aria-controls="viewDb" data-view="db">
+        <span class="nav-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            <path d="M9 7h6M9 11h5"/>
+          </svg>
+        </span>
+        <span class="nav-label">黑白名单</span>
+      </button>
+    </nav>
+
+    <div class="rail-spacer"></div>
+
+    <!-- 本地词库概览卡片 -->
+    <button type="button" class="ledger-card" id="btnDbLedger" aria-haspopup="dialog" aria-expanded="false">
+      <div class="ledger-top">
+        <span class="ledger-title">本地黑白名单</span>
+        <span class="ledger-dot" aria-hidden="true"></span>
+      </div>
+      <div class="ledger-nums">
+        <span><strong id="railDbChars">—</strong> 字</span>
+        <span class="sep">/</span>
+        <span><strong id="railDbPhrases">—</strong> 词</span>
+      </div>
+      <div class="ledger-foot" id="railDbMeta">内置保护已自动启用</div>
+    </button>
+
+    <!-- 底部工具组：多主题下拉 + 设置 -->
+    <div class="rail-tools">
+      <label class="rail-theme-wrap" title="切换界面主题">
+        <span class="sr-only">选择界面主题</span>
+        <select class="rail-theme-select" id="themeSelect" aria-label="界面主题">
+          <option value="light">极简白</option>
+          <option value="dark">暗夜黑</option>
+          <option value="paper">护眼米白</option>
+          <option value="slate">冷静灰蓝</option>
+          <option value="graphite">石墨绿</option>
+        </select>
+      </label>
+      <button type="button" class="rail-tool-btn" id="btnSettings" aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        <span>设置</span>
+      </button>
+    </div>
+
+    <div class="rail-footer">
+      <span class="status-dot" id="sbDot" aria-hidden="true"></span>
+      <span id="sbText">就绪</span>
+      <span class="rail-engine" id="sbEngine">v1.69</span>
+    </div>
+  </aside>
+
+  <!-- ================= 主工作区 ================= -->
+  <main class="stage" id="views">
+
+    <!-- 沉浸式融合顶栏（随主题自动变色，按键直接融入界面右上角） -->
+    <div class="titlebar" id="titlebar">
+      <div class="titlebar-drag pywebview-drag-region" id="titlebarDrag" title="拖动移动窗口 · 双击最大化/还原"></div>
+      <div class="win-controls" aria-label="窗口控制">
+        <button type="button" class="win-btn" id="winMinBtn" title="最小化" aria-label="最小化">
+          <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" aria-hidden="true">
+            <line x1="2" y1="6" x2="10" y2="6"/>
+          </svg>
+        </button>
+        <button type="button" class="win-btn" id="winMaxBtn" title="最大化" aria-label="最大化">
+          <svg class="ico-max" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2" width="8" height="8" rx="1.2"/>
+          </svg>
+          <svg class="ico-restore" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="3.5" width="6.5" height="6.5" rx="1"/>
+            <path d="M4 3.5V2.6a1 1 0 0 1 1-1h4.5a1 1 0 0 1 1 1V7a1 1 0 0 1-1 1h-.9"/>
+          </svg>
+        </button>
+        <button type="button" class="win-btn is-close" id="winCloseBtn" title="关闭" aria-label="关闭">
+          <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+            <path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="stage-body">
+
+    <!-- ==================== 视图 1：扫描与清理 ==================== -->
+    <section class="view is-active" id="viewClean" role="tabpanel" aria-labelledby="tabClean">
+      <header class="view-head">
+        <div>
+          <h2 class="view-title">扫描与清理</h2>
+          <p class="view-desc">内置全自动正文词保护，推荐先扫描复核再清理；不想复核可直接点「直接清理」。</p>
+        </div>
+        <div class="head-actions">
+          <button type="button" class="btn btn-outline" id="btnOpenOut" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
+            </svg>
+            <span>打开输出目录</span>
+          </button>
+          <button type="button" class="btn btn-ghost" id="btnCancel" hidden>停止队列</button>
+          <button type="button" class="btn btn-outline" id="btnScanFirst" disabled title="先扫描队列首本书并进入人工复核页">
+            <span>先扫描复核</span>
+          </button>
+          <button type="button" class="btn btn-primary" id="btnStart" disabled>
+            <svg class="spinner" id="btnSpinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+              <path d="M12 3a9 9 0 0 1 9 9"/>
+            </svg>
+            <span id="btnStartLabel">直接清理</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 三步直观流程条 -->
+      <div class="workflow-bar" aria-label="清洗流程">
+        <div class="wf-step is-active" id="wfStep1"><span class="wf-num">1</span><span>导入并扫描</span></div>
+        <span class="wf-arrow" aria-hidden="true">→</span>
+        <div class="wf-step" id="wfStep2"><span class="wf-num">2</span><span>人工复核<em>可选</em></span></div>
+        <span class="wf-arrow" aria-hidden="true">→</span>
+        <div class="wf-step" id="wfStep3"><span class="wf-num">3</span><span>输出干净副本</span></div>
+        <span class="wf-tip">永不覆盖原文件 · 全精度自动正文保护</span>
+      </div>
+
+      <!-- 简洁指标条 -->
+      <section class="kpi-strip" aria-label="本次统计">
+        <article class="kpi-card">
+          <span class="kpi-label">已清理书稿</span>
+          <strong class="kpi-num" id="statFiles">0</strong>
+          <span class="kpi-unit">本</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">原始总行数</span>
+          <strong class="kpi-num" id="statLinesIn">0</strong>
+          <span class="kpi-unit">行</span>
+        </article>
+        <article class="kpi-card is-accent">
+          <span class="kpi-label">已清除广告行</span>
+          <strong class="kpi-num" id="statRemoved">0</strong>
+          <span class="kpi-unit">行</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">累计耗时</span>
+          <strong class="kpi-num" id="statElapsed">0.0</strong>
+          <span class="kpi-unit">秒</span>
+        </article>
+      </section>
+
+      <!-- 进度与参数条 -->
+      <section class="ribbon-bar">
+        <div class="ribbon-progress">
+          <div class="ribbon-meta">
+            <span class="ribbon-phase" id="progressLabel">等待加入书稿</span>
+            <span class="ribbon-pct" id="progressPercent">0%</span>
+          </div>
+          <div class="track" id="barTrack" data-active="0">
+            <span class="track-fill" id="barFill"></span>
+          </div>
+        </div>
+        <button type="button" class="config-strip" id="btnQuickSettings" title="点击打开清洗设置">
+          <span class="cfg-pill" id="cfgCluster">簇阈值 5</span>
+          <span class="cfg-pill" id="cfgToc">章节重排</span>
+          <span class="cfg-pill" id="cfgFirstChar" hidden>首字广告</span>
+          <span class="cfg-pill" id="cfgSymbol" hidden>纯符号行</span>
+          <span class="cfg-out" id="runHint">输出：源文件同目录</span>
+        </button>
+      </section>
+
+      <!-- 主双栏：待处理书单 / 运行日志 -->
+      <div class="clean-grid">
+        <section class="panel panel-queue">
+          <div class="dropstage" id="dropzone" role="button" tabindex="0" aria-label="拖入 .txt 小说或点击选择文件">
+            <div class="drop-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+              </svg>
+            </div>
+            <div class="drop-copy">
+              <strong>拖入 .txt 小说到此处，或点击导入</strong>
+              <span>自动识别 UTF-8 / GBK / UTF-16 · 单批最多 500 本</span>
+            </div>
+            <div class="drop-btns">
+              <button type="button" class="btn btn-sm btn-outline" id="btnPickFiles">选择文件</button>
+              <button type="button" class="btn btn-sm btn-outline" id="btnPickFolder">导入文件夹</button>
+            </div>
+          </div>
+
+          <div class="panel-head">
+            <div class="panel-title-row">
+              <h3>待处理书单</h3>
+              <span class="count-tag" id="queueCount">0 本</span>
+            </div>
+            <button type="button" class="link-btn" id="btnClearQueue" disabled>清空列表</button>
+          </div>
+
+          <div class="queue-scroll">
+            <div class="empty-state" id="queueEmpty">
+              <p>书单暂无文件</p>
+              <span>导入后可先点「先扫描复核」检查明细，或直接点「直接清理」一键完成</span>
+            </div>
+            <ul class="queue-list" id="queueList" aria-label="待处理文件队列"></ul>
+          </div>
+        </section>
+
+        <section class="panel panel-log">
+          <div class="panel-head">
+            <div class="panel-title-row">
+              <h3>运行日志</h3>
+            </div>
+            <button type="button" class="link-btn" id="btnClearLog">清空视图</button>
+          </div>
+          <div class="log-terminal" id="log" role="log" aria-live="polite">
+            <div class="log-empty">系统已就绪，导入书稿后可先扫描复核，或直接点击「直接清理」。</div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 2：人工复核（扫描 → 复核 → 清理闭环） ==================== -->
+    <section class="view" id="viewReview" role="tabpanel" aria-labelledby="tabReview" hidden>
+      <header class="view-head compact">
+        <div>
+          <h2 class="view-title">人工复核</h2>
+          <p class="view-desc">一次扫描同步标出疑似误删与拼接可疑；右侧原文支持划词加黑白名单与手动标记删除。</p>
+        </div>
+        <div class="head-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="revAnalyze">
+            <svg class="spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 0 1 9 9"/></svg>
+            <span id="revAnalyzeLabel">开始扫描</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="source-bar">
+        <label class="field-label" for="revSource">复核书稿</label>
+        <select class="select grow" id="revSource"></select>
+        <button type="button" class="btn btn-sm btn-outline" id="revPick">另选文件…</button>
+        <span class="source-meta" id="revSrcState">未选择文件</span>
+      </div>
+
+      <div class="review-toolbar">
+        <div class="filter-chips" id="revFilterBar" role="tablist" aria-label="筛选条件">
+          <button type="button" class="filter-chip is-active" role="tab" aria-selected="true" data-mode="suspicious">
+            <span>重点关注</span><em id="revCntSusp">0</em>
+          </button>
+          <button type="button" class="filter-chip" role="tab" aria-selected="false" data-mode="seam">
+            <span>拼接可疑</span><em id="revCntSeam">0</em>
+          </button>
+          <button type="button" class="filter-chip" role="tab" aria-selected="false" data-mode="cjk">
+            <span>含中文</span><em id="revCntCjk">0</em>
+          </button>
+          <button type="button" class="filter-chip" role="tab" aria-selected="false" data-mode="all">
+            <span>全部删除</span><em id="revCntAll">0</em>
+          </button>
+        </div>
+        <div class="action-right">
+          <button type="button" class="btn btn-xs btn-ghost" id="revSelAll">全部仍删</button>
+          <button type="button" class="btn btn-xs btn-ghost" id="revKeepAll">本页全保留</button>
+          <span class="meta-pill" id="revListMeta">尚未扫描</span>
+        </div>
+      </div>
+
+      <div class="inline-prog" id="revProgWrap" hidden>
+        <div class="track slim"><span class="track-fill" id="revProg"></span></div>
+        <span class="prog-text" id="revProgText">扫描中…</span>
+      </div>
+
+      <div class="review-split">
+        <section class="panel review-list-panel">
+          <div class="scroll-body" id="revList">
+            <div class="empty-state">
+              <p>选择书稿后点击右上角「开始扫描」</p>
+              <span>系统会自动筛出疑似误删与拼接可疑项，复核完点击底部「确认清理」即可输出</span>
+            </div>
+          </div>
+          <div class="pager" id="revPager" hidden>
+            <button type="button" class="btn btn-xs btn-outline" id="revPrev">上一页</button>
+            <span class="pager-info" id="revPageInfo">1 / 1</span>
+            <button type="button" class="btn btn-xs btn-outline" id="revNext">下一页</button>
+          </div>
+        </section>
+
+        <section class="panel review-ctx-panel">
+          <div class="panel-head">
+            <h3>原文预览与手动标记</h3>
+            <span class="mono-meta" id="revCtxMeta"></span>
+          </div>
+
+          <!-- 原文划词快捷工具栏 -->
+          <div class="sel-toolbar" id="revSelBar">
+            <span class="sel-preview" id="revSelPreview">划选下方原文可加黑白名单或标记删除，也可点行尾「删此行」</span>
+            <div class="sel-actions">
+              <button type="button" class="btn btn-xs btn-outline" id="revSelWhitelist" disabled>划词加白</button>
+              <button type="button" class="btn btn-xs btn-outline" id="revSelBlacklist" disabled>划词加黑</button>
+              <button type="button" class="btn btn-xs btn-outline" id="revSelManualDel" disabled>标记删除</button>
+            </div>
+          </div>
+
+          <!-- 删除前后一眼对照条 -->
+          <div class="diff-strip" id="revDiffStrip" hidden>
+            <div class="diff-row">
+              <span class="diff-label">删前</span>
+              <div class="diff-text" id="revDiffBefore"></div>
+            </div>
+            <div class="diff-row">
+              <span class="diff-label">删后</span>
+              <div class="diff-text" id="revDiffAfter"></div>
+            </div>
+          </div>
+
+          <div class="ctx-reader" id="revCtx">
+            <div class="empty-state">
+              <p>点击左侧条目查看删除前后效果与 ±8 行上下文</p>
+              <span>可直接在原文中划词加入白名单/黑名单，或手动标记漏删的广告片段/整行</span>
+            </div>
+          </div>
+
+          <!-- 本次手动标记删除摘要条 -->
+          <div class="manual-strip" id="revManualStrip" hidden>
+            <span class="manual-label">手动加删：</span>
+            <div class="manual-chips" id="revManualChips"></div>
+            <button type="button" class="link-btn" id="revClearManual">清空</button>
+          </div>
+        </section>
+      </div>
+
+      <footer class="workbench-foot">
+        <div class="foot-info">
+          <strong id="revCounts">共 0 条 · 保留 0 条</strong>
+          <span class="foot-hint" id="revOutHint">输出：源文件同目录 · 绝不覆盖原稿</span>
+        </div>
+        <div class="foot-actions">
+          <button type="button" class="btn btn-sm btn-outline" id="revOpenDir" hidden>打开输出目录</button>
+          <button type="button" class="btn btn-sm btn-primary" id="revClean" disabled>
+            <svg class="spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 0 1 9 9"/></svg>
+            <span id="revCleanLabel">确认清理</span>
+          </button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ==================== 视图 3：黑白名单 ==================== -->
+    <section class="view" id="viewDb" role="tabpanel" aria-labelledby="tabDb" hidden>
+      <header class="view-head compact">
+        <div>
+          <h2 class="view-title">黑白名单</h2>
+          <p class="view-desc" id="dbBuiltinNote">内置保护词库与正文词自动扫描已在引擎后台生效，以下白名单分区仅供您按需自定义。</p>
+        </div>
+        <span class="save-badge" id="dbSaveState">已同步</span>
+      </header>
+
+      <div class="db-tabs" role="tablist" aria-label="黑白名单分区">
+        <button type="button" class="db-tab is-active" role="tab" aria-selected="true" data-kind="phrase">黑名单词（广告词） <em id="dbCntPhrase">0</em></button>
+        <button type="button" class="db-tab" role="tab" aria-selected="false" data-kind="char">黑名单字（广告字） <em id="dbCntChar">0</em></button>
+        <button type="button" class="db-tab" role="tab" aria-selected="false" data-kind="wl_phrase">白名单词（自定义） <em id="dbCntWlPhrase">0</em></button>
+        <button type="button" class="db-tab" role="tab" aria-selected="false" data-kind="wl_char">白名单字（自定义） <em id="dbCntWlChar">0</em></button>
+      </div>
+
+      <section class="panel db-panel">
+        <div class="db-toolbar">
+          <div class="db-add-group">
+            <select class="select sm" id="dbCatSelect" aria-label="黑名单分类">
+              <option value="custom_phrase">自定义黑名单（精确强制删除）</option>
+              <option value="custom">自定义</option>
+              <option value="number_homophone">数字谐音</option>
+              <option value="number_symbol">数字/圈号</option>
+              <option value="group_name">群名/站点</option>
+            </select>
+            <input type="text" class="input grow" id="dbAddInput" placeholder="输入词条（空格、逗号或换行分隔，回车立即添加）">
+            <button type="button" class="btn btn-sm btn-primary" id="dbAddBtn">添加</button>
+          </div>
+          <div class="db-search-group">
+            <input type="search" class="input sm" id="dbSearch" placeholder="过滤当前分区词条…" aria-label="过滤词条">
+          </div>
+        </div>
+
+        <div class="db-submeta">
+          <span id="dbKindHint">自定义黑名单词精确强制删除，白名单词优先级更高</span>
+          <span class="mono-meta" id="dbFileMeta">—</span>
+        </div>
+
+        <div class="token-cloud" id="dbCloud" aria-live="polite">
+          <div class="empty-state"><p>正在加载词库…</p></div>
+        </div>
+      </section>
+    </section>
+
+    </div><!-- /.stage-body -->
+  </main>
+</div>
+
+<!-- 8 向无边框原生缩放热区（不可见，仅边缘 5px 生效） -->
+<div class="resize-grips" id="resizeGrips" aria-hidden="true">
+  <div class="resize-grip n" data-edge="n"></div>
+  <div class="resize-grip s" data-edge="s"></div>
+  <div class="resize-grip w" data-edge="w"></div>
+  <div class="resize-grip e" data-edge="e"></div>
+  <div class="resize-grip nw" data-edge="nw"></div>
+  <div class="resize-grip ne" data-edge="ne"></div>
+  <div class="resize-grip sw" data-edge="sw"></div>
+  <div class="resize-grip se" data-edge="se"></div>
+</div>
+
+<!-- ================= 设置抽屉 ================= -->
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="外观与清洗设置" aria-hidden="true" inert>
+  <div class="drawer-head">
+    <div>
+      <h2>外观与清洗设置</h2>
+      <p>修改后立即生效并自动保存至本机</p>
+    </div>
+    <button type="button" class="icon-btn" id="btnCloseDrawer" aria-label="关闭设置">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="drawer-body">
+    <section class="setting-block">
+      <h3>界面主题</h3>
+      <div class="theme-grid" id="themeCards" role="radiogroup" aria-label="界面主题">
+        <button type="button" class="theme-card is-active" data-theme-pick="light"><span class="swatch sw-light"></span><span>极简白</span></button>
+        <button type="button" class="theme-card" data-theme-pick="dark"><span class="swatch sw-dark"></span><span>暗夜黑</span></button>
+        <button type="button" class="theme-card" data-theme-pick="paper"><span class="swatch sw-paper"></span><span>护眼米白</span></button>
+        <button type="button" class="theme-card" data-theme-pick="slate"><span class="swatch sw-slate"></span><span>冷静灰蓝</span></button>
+        <button type="button" class="theme-card" data-theme-pick="graphite"><span class="swatch sw-graphite"></span><span>石墨绿</span></button>
+      </div>
+    </section>
+
+    <section class="setting-block">
+      <h3>输出位置</h3>
+      <label class="radio-card">
+        <input type="radio" name="outMode" id="outSameDir" checked>
+        <span>
+          <strong>输出到源文件同目录</strong>
+          <small>生成 <code>原名_已清洗.txt</code>，同名自动追加序号，绝不覆盖</small>
+        </span>
+      </label>
+      <label class="radio-card">
+        <input type="radio" name="outMode" id="outCustomDir">
+        <span>
+          <strong>统一输出到指定目录</strong>
+          <small id="outDirPreview">尚未选择目录</small>
+        </span>
+      </label>
+      <button type="button" class="btn btn-sm btn-outline full" id="btnPickOutDir" disabled>选择自定义输出目录…</button>
+    </section>
+
+    <section class="setting-block">
+      <div class="slider-head">
+        <h3>广告字簇阈值</h3>
+        <strong class="slider-val" id="minClusterValue">5</strong>
+      </div>
+      <input type="range" class="range" id="minCluster" min="3" max="10" step="1" value="5" aria-label="广告字簇阈值">
+      <p class="setting-help">连续广告信号达到该数量即判定为广告簇。数值越低越激进，默认 <code>5</code> 最均衡。</p>
+    </section>
+
+    <section class="setting-block">
+      <h3>清洗选项</h3>
+      <label class="switch-row">
+        <span>
+          <strong>章节目录重排</strong>
+          <small>自动整理乱序或粘连的章节标题编号（默认开启）</small>
+        </span>
+        <input type="checkbox" class="switch" id="optToc" checked>
+      </label>
+      <label class="switch-row">
+        <span>
+          <strong>首字广告删除</strong>
+          <small>清除嵌入段落开头的孤立广告字块（默认关闭）</small>
+        </span>
+        <input type="checkbox" class="switch" id="optFirstChar">
+      </label>
+      <label class="switch-row">
+        <span>
+          <strong>清理纯符号分隔行</strong>
+          <small>清除仅含省略号、星号、横线等纯符号行（默认关闭）</small>
+        </span>
+        <input type="checkbox" class="switch" id="optSymbolLines">
+      </label>
+    </section>
+
+    <section class="setting-block about-block">
+      <h3>关于软件</h3>
+      <dl class="about-dl">
+        <div><dt>版本</dt><dd id="aboutVersion">V1.0</dd></div>
+        <div><dt>引擎</dt><dd id="aboutEngine">cleaner_v4 · v1.69</dd></div>
+        <div><dt>运行环境</dt><dd id="aboutRuntime">—</dd></div>
+        <div><dt>词库路径</dt><dd class="mono-wrap" id="dbPath">—</dd></div>
+      </dl>
+    </section>
+  </div>
+</aside>
+
+<!-- ================= 本地黑白名单概览弹层 ================= -->
+<div class="modal-backdrop" id="ledgerBackdrop" hidden>
+  <div class="modal-box" id="ledgerModal" role="dialog" aria-modal="true" aria-label="本地黑白名单详情">
+    <div class="modal-head">
+      <h3>本地黑白名单概览</h3>
+      <button type="button" class="icon-btn" id="btnCloseLedger" aria-label="关闭">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="ledger-grid">
+      <div class="ledger-stat"><span>黑名单字</span><strong id="dbChars">—</strong></div>
+      <div class="ledger-stat"><span>黑名单词</span><strong id="dbPhrases">—</strong></div>
+      <div class="ledger-stat"><span>自定义白名单</span><strong id="dbWhite">—</strong></div>
+      <div class="ledger-stat"><span>文件体积</span><strong id="dbSize">—</strong></div>
+    </div>
+    <p class="modal-path" id="ledgerPath">—</p>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-sm btn-outline" id="btnGoDbView">前往黑白名单管理</button>
+      <button type="button" class="btn btn-sm btn-primary" id="btnOkLedger">知道了</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 确认弹窗 ================= -->
+<div class="modal-backdrop" id="confirmBackdrop" hidden>
+  <div class="modal-box sm" id="confirmModal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmDesc">
+    <div class="modal-head">
+      <h3 id="confirmTitle">确认操作</h3>
+    </div>
+    <p class="confirm-desc" id="confirmDesc"></p>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-sm btn-outline" id="confirmCancel">取消</button>
+      <button type="button" class="btn btn-sm btn-primary" id="confirmOk">确认执行</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= Toast 提示栈 ================= -->
+<div class="toast-stack" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

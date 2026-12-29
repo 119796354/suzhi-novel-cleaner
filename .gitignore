@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# PyInstaller build outputs & release binaries
+build/
+dist/
+发布/*.exe
+发布/tmp/
+发布/data/
+
+# Runtime / temporary / local QA artifacts
+tmp/
+qa_tmp/
+versions/
+logs/
+*.log
+*.bak
+*.corrupt_*
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
