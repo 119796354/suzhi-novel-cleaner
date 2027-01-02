@@ -53,8 +53,8 @@ UI_INDEX: Path = RES_DIR / 'ui' / 'index.html'
 
 APP_NAME: str = '素纸'
 APP_SUBTITLE: str = '小说文本去广告净化工具'
-APP_VERSION: str = '1.0'
-ENGINE_VERSION: str = 'v1.69'
+APP_VERSION: str = '1.01'
+ENGINE_VERSION: str = 'v1.70'
 
 MAX_QUEUE_SCAN: int = 500          # scan_folder 上限
 MAX_LOG_ENTRIES: int = 400         # 日志环形缓冲上限
@@ -2659,7 +2659,7 @@ SELFTEST_TEXT = """本文件来自测试书源。
 def _ensure_console_output() -> None:
     """windowed 打包后 sys.stdout 为 None；自检时接回父控制台。
 
-    这样 `"素纸 V1.0.exe" --selftest` 在 cmd/PowerShell 里
+    这样 `"素纸 V1.01.exe" --selftest` 在 cmd/PowerShell 里
     依然能看到 JSON 输出（QA 冒烟必需）。
     """
     if sys.stdout is not None and sys.stderr is not None:

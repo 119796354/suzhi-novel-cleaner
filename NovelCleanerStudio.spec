@@ -1,5 +1,5 @@
 # -*- mode: python ; coding: utf-8 -*-
-"""PyInstaller 打包配置 —— 素纸（SuZhi）V1.0（onefile / windowed）。
+"""PyInstaller 打包配置 —— 素纸（SuZhi）V1.01（onefile / windowed）。
 
 要点：
   * engine/*.py 以显式源码 datas + hiddenimports 随包（避免把 engine/__pycache__ 打进包）。
@@ -69,7 +69,7 @@ exe = EXE(  # noqa: F821
     a.binaries,
     a.datas,
     [],
-    name='SuZhi_V1.0',
+    name='SuZhi_V1.01',
     icon=os.path.join(project_root, 'assets', 'logo.ico'),
     debug=False,
     bootloader_ignore_signals=False,

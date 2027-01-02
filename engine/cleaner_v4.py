@@ -1957,6 +1957,41 @@ _PRE_NORMAL_AD_CUE_RE = re.compile(
     r'永久|地址|首发|月费|君羊|抢充)')
 _PRE_RULE2_GUARD = set(
     '、，。；：·「」『』“”"\'‘’！？…（）()【】《》〈〉〔〕〖〗[]{}<>')
+_PRE_RULE2_HARD_GUARD = set(
+    '、，。；：·「」『』“”"\'‘’！？…《》〈〉〔〕〖〗{}<>')
+_PRE_RULE2_BRACKET_PAIRS = (('（', '）'), ('(', ')'), ('【', '】'), ('[', ']'))
+# 【v1.70】纯罗马数字+0/O 拼凑的群号行（如 `VIVIIVIIIVIII0VIIVII`）
+_PRE_ROMAN_QQ_CHARS_RE = re.compile(r'^[IVX0O\-·•⊙\s\u3000]{8,36}$')
+_PRE_ROMAN_VALID_SINGLE_RE = re.compile(r'^X{0,3}(?:IX|IV|V?I{0,3})$')
+_PRE_ROMAN_TOK_RE = re.compile(r'VIII|VII|VI|IV|III|II|IX|V|I|0|O')
+# 【v1.70】缺章/防失联直接报群号行（如 `上章不见了，加123456789`）
+_PRE_MISSING_CH_QQ_RE = re.compile(
+    r'^[\s\u3000]*(?:(?:上|下|前|后|本|这)?章(?:不见|没了|缺|丢|被删|被屏蔽|被河蟹)|'
+    r'缺章|防失联|防走丢|完整版|未删减)[^。\n]{0,16}'
+    r'(?:加|进|搜|联系|找|群|裙|扣|Q|q|qq|QQ)[:：\s]*\d{6,11}[\s\u3000。！!]*$')
+
+
+def _is_roman_qq_line(ns: str) -> bool:
+    """判定纯罗马数字+0/O 拼凑的群号广告行（排除合法单一罗马数字）。"""
+    if not _PRE_ROMAN_QQ_CHARS_RE.fullmatch(ns):
+        return False
+    core = re.sub(r'[\-·•⊙\s\u3000]+', '', ns)
+    if len(core) < 8 or _PRE_ROMAN_VALID_SINGLE_RE.fullmatch(core):
+        return False
+    toks = _PRE_ROMAN_TOK_RE.findall(core)
+    if len(toks) < 6:
+        return False
+    return sum(1 for t in toks if len(t) >= 2 or t in ('0', 'O')) >= 2
+
+
+def _pre_rule2_blocked(ns: str) -> bool:
+    """Rule 2 守卫：有句读/引号或成对括号则保护；孤立单边噪声括号不豁免。"""
+    if any(c in _PRE_RULE2_HARD_GUARD for c in ns):
+        return True
+    for op, cl in _PRE_RULE2_BRACKET_PAIRS:
+        if op in ns and cl in ns:
+            return True
+    return False
 
 
 def _pre_is_normal_number_line(raw: str, ns_clean: str) -> bool:
@@ -2089,7 +2124,9 @@ def pre_clean(lines: List[str], removed_out: list = None,
         if (_HANGSHANG_WM_LINE_RE.match(s) or _CANG_TEMPLATE_LINE_RE.match(s)
                 or _EXTRA_TEMPLATE_LINE_RE.match(s)
                 or _PAGINATION_AD_LINE_RE.match(s) or _is_obf_url_line(s)
-                or _is_html_markup_line(s) or _HANPIAO_RE.match(s)):
+                or _is_html_markup_line(s) or _HANPIAO_RE.match(s)
+                or (len(s) <= 45 and _PRE_MISSING_CH_QQ_RE.fullmatch(s))
+                or (8 <= len(s) <= 40 and _is_roman_qq_line(s.replace(' ', '').replace('\u3000', '')))):
             remove.add(i); continue
         # 保护章节标题，绝不删除（含噪声注入/缺章字/自定义编号标题）
         # 【v1.58】标题尾注入的分页提示 `(第N/M页),点击下一页继续阅读。`
@@ -2270,7 +2307,7 @@ def pre_clean(lines: List[str], removed_out: list = None,
         #   人/年/米/滴/女/第/感… 出现即保留），并保留引号/句读守卫。
         if (cn_digit >= 5 and len(ns_clean) <= 50
                 and cn_digit / max(1, len(ns_clean)) >= 0.5
-                and not any(c in ns for c in _PRE_RULE2_GUARD)):
+                and not _pre_rule2_blocked(ns)):
             _cjk_clean = _PC_CJK_RE.findall(ns_clean)
             _cjk_n = len(_cjk_clean)
             if _cjk_n >= 5 and cn_digit / _cjk_n >= 0.5:
@@ -2430,8 +2467,11 @@ def pre_clean(lines: List[str], removed_out: list = None,
             _rm_reason[_ri] = 'strong_ad' if _ra != 'keep' else 'rule'
 
     result = []
-    # 合法句末字符：必须是句读标点（收紧：原版接受任意CJK导致"他今年二十"被裁成"他今年"）
-    _SENT_END = set('！？。…；：“”‘’」』】）)>}~～—、，')
+    # 合法句末字符：必须是真正句读/引号结尾；移除 `：～~—、，` 避免误删属性面板/区间数值
+    # （如 `体力：28`、`物理攻击12～14`、`使用等级：10`）。
+    # 右括号仅在同行成对闭合且尾部非纯 ASCII 数字时才裁剪（保护 `（可交易）1` 与防止截残孤立括号广告）。
+    _SENT_END = set('！？。…；“”‘’」』')
+    _SENT_END_BRACKET = {'】': '【', '）': '（', ')': '(', '>': '<', '}': '{'}
     for i, line in enumerate(lines):
         if i in remove:
             if removed_out is not None:
@@ -2447,8 +2487,14 @@ def pre_clean(lines: List[str], removed_out: list = None,
             tail = s[-trim_len:]
             if all(c in AD_TAIL for c in tail):
                 candidate = s[:-trim_len]
-                # 仅当剩余部分以句读标点结尾才裁剪（说明后面是句子结束后追加的广告尾）
-                if candidate and candidate[-1] in _SENT_END:
+                if not candidate:
+                    continue
+                last_c = candidate[-1]
+                if last_c in _SENT_END:
+                    s = candidate; break
+                if (last_c in _SENT_END_BRACKET
+                        and _SENT_END_BRACKET[last_c] in candidate
+                        and not tail.isascii()):
                     s = candidate; break
         result.append(s + '\n')
     return result
@@ -13331,15 +13377,19 @@ def reorder_toc(lines, max_title_len: int = 60):
         #        / `其N：关于代理学徒` —— 用户要求"番外单独列出目录"。
         # 规范成 `番外 标题` / `番外N 标题`，阅读软件可识别为独立目录项。
         s_l = l.strip()
-        if s_l and not s_l.startswith('\u3000'):
+        if s_l and not l.startswith(('\u3000', ' ', '\t')):
             mf = _TOC_FANWAI_RE.match(s_l)
             if mf and 1 <= len(mf.group(1)) <= max_title_len \
                     and not _TOC_CHAPTER_RE.match(s_l):
-                # 【v1.22】防误判：作者留言常以"番外"开头（"番外 的话，大概中旬
-                # 左右写出来……ORZ"）。真番外标题应短且不含省略号/语气词堆叠。
+                # 【v1.22 / v1.70】防误判：作者留言/正文常以"番外"开头
+                # （如"　　番外势必会有不少，不然作者自己都觉得过意不去。"）。
+                # 需无缩进、短、不含省略号/语气词堆叠，且无分隔符时不能是完整叙述句。
                 ft = mf.group(1).strip()
+                _has_sep = bool(re.match(r'^(?:[A-Za-z]{0,3})?番外(?:\s|[:：])', s_l))
+                _looks_prose = (not _has_sep) and (
+                    '，' in ft or ft.endswith(('。', '！', '？')))
                 if len(ft) <= 25 and '…' not in ft and 'ORZ' not in ft \
-                        and '哈哈' not in ft:
+                        and '哈哈' not in ft and not _looks_prose:
                     fanwai.append((i, f'番外 {ft}'))
                 continue
             mq = _TOC_QI_RE.match(s_l)

@@ -3,9 +3,9 @@
 > **专注清理网文 TXT 中穿插于正文的乱码、谐音、生僻字与不可见字符混淆广告**  
 > Windows 本地离线桌面工具 · 全精度清洗 · 人工复核一体化 · 绝不覆盖原文件
 
-![Version](https://img.shields.io/badge/Version-V1.0-2563EB)
+![Version](https://img.shields.io/badge/Version-V1.01-2563EB)
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11-0EA5E9)
-![Engine](https://img.shields.io/badge/Engine-cleaner__v4%20v1.69-10B981)
+![Engine](https://img.shields.io/badge/Engine-cleaner__v4%20v1.70-10B981)
 ![License](https://img.shields.io/badge/License-MIT-64748B)
 
 ---
@@ -74,7 +74,7 @@
 ## 三、快速上手
 
 ### 普通用户（直接使用打包版）
-1. 前往本仓库 [Releases](../../releases) 页面下载最新的 **`素纸 V1.0.exe`**。
+1. 前往本仓库 [Releases](../../releases) 页面下载最新的 **`SuZhi_V1.01.exe`**（本地发布名为 `素纸 V1.01.exe`）。
 2. 双击运行（Windows 10 / 11 通常已自带 Microsoft Edge WebView2 运行时；如精简版系统缺少，安装微软官方 WebView2 Runtime 即可）。
 3. 将 `.txt` 小说拖入主窗口：
    - 追求省心：点击 **「直接清理」**；
@@ -107,7 +107,7 @@ python -X utf8 app.py
 ```bash
 python -X utf8 app.py --selftest
 # 打包版同样支持：
-# "素纸 V1.0.exe" --selftest
+# "素纸 V1.01.exe" --selftest
 ```
 返回 JSON 中 `"ok": true` 且 `jieba.ok` 为 `true` 即表示引擎与内置词典运行正常。
 
@@ -121,7 +121,7 @@ python -X utf8 -m unittest discover -s tests -v
 ```bash
 python -m PyInstaller NovelCleanerStudio.spec --noconfirm
 ```
-打包产物位于 `dist/SuZhi_V1.0.exe`（发布时可重命名为 `素纸 V1.0.exe`）。
+打包产物位于 `dist/SuZhi_V1.01.exe`（发布时可重命名为 `素纸 V1.01.exe`）。
 
 ---
 

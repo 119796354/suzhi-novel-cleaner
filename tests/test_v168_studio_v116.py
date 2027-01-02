@@ -46,8 +46,8 @@ class TestStudioV116UnifiedReviewAndPreview(unittest.TestCase):
     def test_app_info_versions(self):
         info = self.api.app_info()
         self.assertTrue(info['ok'])
-        self.assertEqual(info['version'], '1.0')
-        self.assertIn('v1.69', info['engine'])
+        self.assertEqual(info['version'], '1.01')
+        self.assertIn('v1.70', info['engine'])
 
     def test_unified_review_marks_seam_risk_and_excerpts(self):
         # 构造一段包含「行内嵌入广告且删后接缝在原书从未相邻」的文本
